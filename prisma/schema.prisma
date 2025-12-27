@@ -1,0 +1,104 @@
+// Prisma schema for Forex Journal + MT5 Integration
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String            @id @default(uuid())
+  name             String
+  email            String            @unique
+  password         String
+  isActive         Boolean           @default(false)
+  trades           Trade[]
+  wallet           Wallet?
+  eaJobs           TradeEA[]
+  notifications    Notification[]
+  activationCodes  ActivationCode[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model ActivationCode {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  code      String   @unique
+  type      CodeType @default(ACCOUNT_ACTIVATION)
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum CodeType {
+  ACCOUNT_ACTIVATION
+  RESET_PASSWORD
+}
+
+model Wallet {
+  id          String   @id @default(uuid())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String   @unique
+  balance     Float    @default(0)
+  currency    String   @default("USD")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
+model Trade {
+  id           String     @id @default(uuid())
+  user         User       @relation(fields: [userId], references: [id])
+  userId       String
+  ticket       Int        @unique
+  symbol       String     // e.g., "EURUSD", "GBPJPY"
+  type         TradeType  // BUY or SELL
+  lotSize      Float
+  priceOpen    Float
+  priceClose   Float?
+  stopLoss     Float?
+  takeProfit   Float?
+  profit       Float?
+  magicNumber  Int?
+  openTime     DateTime   @default(now())
+  closeTime    DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  eaLogs       TradeEA[] 
+}
+
+
+enum TradeType {
+  BUY
+  SELL
+}
+
+
+model TradeEA {
+  id        String   @id @default(uuid())
+  trade     Trade    @relation(fields: [tradeId], references: [id])
+  tradeId   String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  action    String   // e.g., "Opened", "Modified", "Closed"
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+
+model Notification {
+  id         String   @id @default(uuid())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  message    String
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
