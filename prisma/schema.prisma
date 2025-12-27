@@ -28,7 +28,8 @@ model ActivationCode {
   id        String   @id @default(uuid())
   user      User     @relation(fields: [userId], references: [id])
   userId    String
-  code      String   @unique
+  code      String   @unique     
+  token     String?  @unique      
   type      CodeType @default(ACCOUNT_ACTIVATION)
   expiresAt DateTime
   used      Boolean  @default(false)

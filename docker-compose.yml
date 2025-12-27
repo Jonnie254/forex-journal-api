@@ -1,7 +1,7 @@
 services:
   postgres:
     container_name: ms_pg_sql
-    image: postgres:16-alpine
+    image: postgres
     environment:
       POSTGRES_USER: jonnie254
       POSTGRES_PASSWORD: jonnie254

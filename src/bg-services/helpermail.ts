@@ -32,8 +32,8 @@ export const sendMail = async (messageOptions: any) => {
   try {
     await transporter.verify();
     const info = await transporter.sendMail(messageOptions);
-    console.log("Message sent: %s", info.messageId);
+
   } catch (error) {
-    console.error("Error sending mail:", error);
+  
   }
 };
